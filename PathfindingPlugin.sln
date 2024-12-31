@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113 d17.12
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PathfindingPlugin", "PathfindingPlugin.csproj", "{EE846EEB-A6CD-4C1D-B7E2-C101CD3FB6AA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Swbf2|x64 = Swbf2|x64
+		Swbf2015|x64 = Swbf2015|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EE846EEB-A6CD-4C1D-B7E2-C101CD3FB6AA}.Swbf2|x64.ActiveCfg = Swbf2|x64
+		{EE846EEB-A6CD-4C1D-B7E2-C101CD3FB6AA}.Swbf2|x64.Build.0 = Swbf2|x64
+		{EE846EEB-A6CD-4C1D-B7E2-C101CD3FB6AA}.Swbf2015|x64.ActiveCfg = Swbf2015|x64
+		{EE846EEB-A6CD-4C1D-B7E2-C101CD3FB6AA}.Swbf2015|x64.Build.0 = Swbf2015|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
