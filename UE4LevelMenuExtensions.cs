@@ -62,7 +62,7 @@ namespace PathfindingPluginNamespace.MenuExtensions
                     navMesh.NavSet.NavGraphs.ForEach(graph => App.Logger.Log(graph.m_version.ToString()));
 
 
-                    NavMeshExporter.Export(parEntry, $@"E:\Modding\UE5\SWBF2-LevelEditor\PathfindingBlobs\2017\{parEntry.DisplayName.Replace("*", "")}.obj", true);
+                    NavMeshExporter.Export(parEntry, $@"E:\Modding\UE5\SWBF2-LevelEditor\PathfindingBlobs\2017\{parEntry.DisplayName.Replace("*", "")}.obj");
                 }
 #else
                     if (!parEntry.Name.ToLower().Contains("xp_offline/levels/forest/forest_06_offline".ToLower()))
