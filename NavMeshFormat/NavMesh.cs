@@ -125,32 +125,6 @@ namespace PathfindingPluginNamespace.NavMeshFormat
 
             //Fix up area pointers
             Dictionary<uint, Area> offsetsToAreas = m_areas.ToDictionary(area => area.m_areaOffset, area => area);
-            //using (StreamWriter sw = new StreamWriter(@"E:\Modding\UE5\SWBF2-LevelEditor\PathfindingBlobs\2017\cloudcity_01_pathfindingblobs_8f4a3071-5cfc-4c65-ba51-3b28ca0a1fed_edge2.csv"))
-            //{
-            //    sw.WriteLine("Flags2,PointsDistance,BboxDistance,ReadDistance,AreaCost,Area2Cost, AreaCost2,Area2Cost2");
-            //    foreach (Area area in m_areas)
-            //    {
-            //        foreach (Edge edge in area.Edges)
-            //        {
-            //            edge.adjArea = edge.pAdjArea != 0 ? offsetsToAreas[(uint)edge.pAdjArea] : null;
-            //            if (edge.adjArea != null)
-            //            {
-            //                uint flags2 = edge.m_flags2;
-            //                float pointsDistance = Vector3.Distance(area.GetPointsCenter(), edge.adjArea.GetPointsCenter());
-            //                float bboxDistance = Vector3.Distance(area.GetBboxCenter(), edge.adjArea.GetBboxCenter());
-            //                float posDistance = Vector3.Distance(area.m_pos, edge.adjArea.m_pos);
-            //                int area1ObCost = area.m_obCostMult;
-            //                int area1StaticCost = area.m_staticCostMult;
-            //                int area2ObCost = edge.adjArea.m_obCostMult;
-            //                int area2StaticCost = edge.adjArea.m_staticCostMult;
-
-            //                //.WriteLine($"{edge.m_flags2},{Vector3.Distance(area.GetPointsCenter(), edge.adjArea.GetPointsCenter())},{Vector3.Distance(area.GetBboxCenter(), edge.adjArea.GetBboxCenter())},{Vector3.Distance(edge.Pos, edge.adjArea.GetPointsCenter())},{Vector3.Distance(edge.Pos, edge.adjArea.GetBboxCenter())}");
-            //                sw.WriteLine($"{flags2},{pointsDistance},{bboxDistance},{posDistance},{area1ObCost},{area1StaticCost},{area2ObCost},{area2StaticCost}");
-            //            }
-            //        }
-            //    }
-            //}
-
 
             m_kDTreeData = new KDTreeData(reader, endian, m_areas);
 
@@ -180,7 +154,6 @@ namespace PathfindingPluginNamespace.NavMeshFormat
             writer.Write(m_bbox, endian);
             writer.Write((uint)m_buildUpAxis, endian);
             writer.Write(m_pad);
-            //SetAreaPtrs();
 
             long areaStart = writer.Position;
             for (int i = 0; i < m_areas.Count; i++)
@@ -215,8 +188,6 @@ namespace PathfindingPluginNamespace.NavMeshFormat
             writer.Position += m_version >= 43 ? 4 * 4 : 1 * 4;
             writer.Write(size, endian);
 
-            // fixup edge area ptrs
-            //helper.FixUp(writer, endian);
         }
 
         public void CalcBBox()

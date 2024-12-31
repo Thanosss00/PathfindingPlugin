@@ -16,6 +16,7 @@ namespace PathfindingPluginNamespace.MenuExtensions
 {
     public class MenuExtensions
     {
+#if SWBF2TEST
         public class ExportAllPathfindingMenuExtension : MenuExtension
         {
             public override string TopLevelMenuName => "Tools";
@@ -111,8 +112,6 @@ namespace PathfindingPluginNamespace.MenuExtensions
             });
 
         }
-
-#if SWBF2017
         public class UpdatePathfindingMenuExtension : MenuExtension
         {
             public override string TopLevelMenuName => "Tools";

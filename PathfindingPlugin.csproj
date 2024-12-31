@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
   <PropertyGroup>
-    <Configurations>Swbf2015;Swbf2;Swbf2-Havok</Configurations>
+    <Configurations>Swbf2015;Swbf2;Swbf2-Havok;Swbf2 - Test</Configurations>
     <Platforms>x64</Platforms>
     <TargetFrameworks>net48</TargetFrameworks>
     <AssemblyTitle>BlankPlugin</AssemblyTitle>
@@ -18,6 +18,12 @@
 		<DebugSymbols>true</DebugSymbols>
 	    <OutputPath>bin\Release\Test\</OutputPath>
 	    <DefineConstants>TRACE;SWBF2017</DefineConstants>
+    </PropertyGroup>
+	
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Swbf2 - Test|x64'">
+      <DebugSymbols>true</DebugSymbols>
+      <OutputPath>bin\Release\Test\</OutputPath>
+      <DefineConstants>TRACE;SWBF2017; SWBF2TEST</DefineConstants>
     </PropertyGroup>
 
 

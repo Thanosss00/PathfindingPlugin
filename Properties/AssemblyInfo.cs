@@ -29,4 +29,7 @@ using PathfindingPluginNamespace.NavMeshFormat;
 #if SWBF2017
 [assembly: RegisterAssetDefinition("PathfindingBlobAsset", typeof(NavMeshAssetDefinition))]
 #endif
+
+#if SWBF2TEST
 [assembly: RegisterMenuExtension(typeof(MenuExtensions.ExportAllPathfindingMenuExtension))]
+#endif
