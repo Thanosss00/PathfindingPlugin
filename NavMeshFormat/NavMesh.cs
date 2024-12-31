@@ -640,12 +640,227 @@ namespace PathfindingPluginNamespace.NavMeshFormat
             }
         }
 
-        public bool ImportMesh2(string filePath, FrostyTaskWindow task)
+        //public bool ImportMesh2(string filePath, FrostyTaskWindow task)
+        //{
+        //    List<ImportVertex> importVertexs = new List<ImportVertex>();
+        //    List<ImportEdge> importEdges = new List<ImportEdge>();
+        //    List<ImportFace> importFaces = new List<ImportFace>();
+
+
+        //    List<string> importLog = new List<string>();
+        //    importLog.Add($"Imported {Path.GetFileNameWithoutExtension(filePath)}");
+
+        //    int duplicateVertexCount = 0;
+        //    int duplicateFaceCount = 0;
+        //    List<ImportEdge> illegalEdges = new List<ImportEdge>();
+        //    int vertexStartIndex = 0;
+        //    int faceStartIndex = 0;
+
+        //    int lineCount = 0;
+        //    using (StreamReader reader = new StreamReader(filePath))
+        //    {
+        //        while (reader.ReadLine() != null)
+        //            lineCount++;
+        //    }
+
+        //    task.Update("Importing Object");
+
+        //    using (StreamReader reader = new StreamReader(filePath))
+        //    {
+        //        string line;
+        //        int idx = 0;
+        //        while ((line = reader.ReadLine()) != null)
+        //        {
+        //            idx++;
+        //            task.Update(progress: ((double)idx / (double)lineCount * (double)100));
+        //            if (line.StartsWith("v "))
+        //            {
+        //                if (vertexStartIndex == 0)
+        //                    vertexStartIndex = idx;
+        //                string[] parts = line.Split(' ');
+        //                float x = float.Parse(parts[1]);
+        //                float y = float.Parse(parts[2]);
+        //                float z = float.Parse(parts[3]);
+        //                ImportVertex newVertex = new ImportVertex(new Vector3(x, y, z));
+        //                if (importVertexs.Contains(newVertex))
+        //                {
+        //                    duplicateVertexCount++;
+        //                    newVertex = importVertexs[importVertexs.IndexOf(newVertex)];
+        //                }
+        //                importVertexs.Add(newVertex);
+        //            }
+        //            else if (line.StartsWith("f "))
+        //            {
+        //                if (faceStartIndex == 0)
+        //                    faceStartIndex = idx;
+        //                string[] parts = line.Split(' ');
+        //                List<ImportVertex> vertexSubList = new List<ImportVertex>();
+        //                for (int i = 1; i < parts.Length; i++)
+        //                {
+        //                    string[] vertexIndices = parts[i].Split('/');
+        //                    int vertexIndex = int.Parse(vertexIndices[0]) - 1; // OBJ indices are 1-based
+        //                    ImportVertex vertexToImport = importVertexs[vertexIndex];
+        //                    if (!vertexSubList.Contains(vertexToImport))
+        //                        vertexSubList.Add(vertexToImport);
+        //                }
+        //                ImportFace newFace = new ImportFace(vertexSubList);
+        //                if (importFaces.Contains(newFace))
+        //                {
+        //                    duplicateFaceCount++;
+        //                    continue;
+        //                }
+        //                importFaces.Add(newFace);
+
+        //                for (int i = 0; i < vertexSubList.Count(); i++)
+        //                {
+        //                    ImportEdge newEdge = new ImportEdge(vertexSubList[i], vertexSubList[(i + 1) % vertexSubList.Count()], newFace);
+        //                    newEdge.PairedImportIndexs.Add(idx);
+        //                    if (importEdges.Contains(newEdge))
+        //                    {
+        //                        newEdge = importEdges[importEdges.IndexOf(newEdge)];
+        //                        newEdge.PairedImportFaces.Add(newFace);
+        //                        newEdge.PairedImportIndexs.Add(idx);
+        //                        if (newEdge.PairedImportFaces.Count == 3)
+        //                            illegalEdges.Add(newEdge);
+        //                    }
+        //                    else
+        //                        importEdges.Add(newEdge);
+        //                }
+        //            }
+        //        }
+        //    }
+        //    importLog.Add($"Imported {importVertexs.Count()} vertices");
+        //    importLog.Add($"Imported {importEdges.Count()} edges ({importEdges.Where(edge => edge.PairedImportFaces.Count() > 1).Count()} adjecent)");
+        //    importLog.Add($"Imported {importFaces.Count()} faces");
+
+        //    task.Update("Compiling Navmesh");
+
+
+
+
+        //    if (duplicateVertexCount != 0)
+        //        importLog.Add($"Warning: {duplicateVertexCount} duplicate vertexs detected. Please merge your mesh vertices by distance");
+        //    if (duplicateFaceCount != 0)
+        //        importLog.Add($"Warning: {duplicateFaceCount} duplicate faces detected. Please merge your mesh faces");
+        //    if (illegalEdges.Count() != 0)
+        //    {
+        //        importLog.Add($"ERROR: {illegalEdges.Count()} illegal adjacent edges detected. Please make sure your mesh edges are not shared between three or more faces. Import cancelled");
+        //        foreach (ImportEdge edgeImport in illegalEdges)
+        //            importLog.Add($"ILLEGAL EDGE: {edgeImport.Vertex1.Location} - {edgeImport.Vertex2.Location} ({vertexStartIndex + importVertexs.IndexOf(edgeImport.Vertex1)} - {vertexStartIndex + importVertexs.IndexOf(edgeImport.Vertex2)}). Shared between {edgeImport.PairedImportFaces.Count()} faces in .obj lines:\t{string.Join("\t", edgeImport.PairedImportIndexs)}");
+        //    }
+        //    else
+        //    {
+        //        NavGraph graph = NavSet.NavGraphs[0];
+
+        //        List<Area> newAreaList = new List<Area>();
+        //        importEdges = importEdges.Where(edge => edge.PairedImportFaces.Count() > 1).ToList();
+
+        //        foreach (ImportFace faceImport in importFaces)
+        //        {
+        //            Area newArea = new Area();
+        //            List<Edge> newEdges = faceImport.Vertices.Select(vertex => new Edge(vertex.Location)).ToList();
+
+        //            newArea.m_edges = newEdges;
+        //            newArea.IslandNum = 262143;
+        //            newArea.m_numEdges = newEdges.Count;
+        //            newArea.m_areaUsageCount = 0;
+        //            newArea.m_obCostMult = newArea.m_staticCostMult = 1;
+
+        //            newArea.CalcBasisVert();
+        //            newArea.m_pos = newArea.GetWeightedVertexCentre();
+        //            newArea.CalcRadius();
+
+        //            for (int i = 0; i < newEdges.Count; i++)
+        //            {
+        //                ImportVertex startVertex = faceImport.Vertices[i];
+        //                ImportVertex endVertex = faceImport.Vertices[(i + 1) % newEdges.Count];
+        //                ImportEdge edgeImport = new ImportEdge(startVertex, endVertex, null);
+        //                if (importEdges.Contains(edgeImport))
+        //                {
+        //                    edgeImport = importEdges[importEdges.IndexOf(edgeImport)];
+        //                    switch(edgeImport.PairedRealAreas.Count())
+        //                    {
+        //                        case 0:
+        //                            edgeImport.PairedRealAreas.Add(newArea);
+        //                            edgeImport.PairedRealEdges.Add(newEdges[i]);
+        //                            break;
+        //                        case 1:
+        //                            Area alternateArea = edgeImport.PairedRealAreas[0];
+        //                            Edge alternateEdge = edgeImport.PairedRealEdges[0];
+        //                            edgeImport.PairedRealAreas.Add(newArea);
+        //                            edgeImport.PairedRealEdges.Add(newEdges[i]);
+
+        //                            uint flags2Distance = (uint)(Vector3.Distance(alternateArea.m_pos, newArea.m_pos) * Math.Floor(1000.0f / graph.m_buildScale) + 1);
+        //                            alternateEdge.m_flags2 = flags2Distance;
+        //                            newEdges[i].m_flags2 = flags2Distance;
+
+        //                            alternateEdge.adjArea = newArea;
+        //                            newEdges[i].adjArea = alternateArea;
+        //                            break;
+        //                        default:
+        //                            throw new Exception("MAJOR ERROR");
+        //                    }
+        //                }
+        //            }
+        //            newAreaList.Add(newArea);
+        //        }
+
+        //        graph.m_areas = newAreaList;
+        //        graph.RebuildKDTrees();
+        //    }
+
+
+
+        //    App.Logger.Log(string.Join("\r\n", importLog));
+
+        //    return true;
+        //}
+
+        public class Vector3Comparer : IEqualityComparer<Vector3>
         {
-            List<ImportVertex> importVertexs = new List<ImportVertex>();
+            private const float Tolerance = 0.0001f; // Optional: for floating-point precision
+
+            public bool Equals(Vector3 v1, Vector3 v2)
+            {
+                return Math.Abs(v1.X - v2.X) < Tolerance &&
+                       Math.Abs(v1.Y - v2.Y) < Tolerance &&
+                       Math.Abs(v1.Z - v2.Z) < Tolerance;
+            }
+
+            public int GetHashCode(Vector3 v)
+            {
+                return v.X.GetHashCode() ^ v.Y.GetHashCode() ^ v.Z.GetHashCode();
+            }
+        }
+        public class Edge3Comparer : IEqualityComparer<ImportEdge>
+        {
+
+            public bool Equals(ImportEdge x, ImportEdge y)
+            {
+                return x.VertexOrdered.Item1 == y.VertexOrdered.Item1 && x.VertexOrdered.Item2 == y.VertexOrdered.Item2;
+            }
+
+            public int GetHashCode(Vector3 v)
+            {
+                return v.X.GetHashCode() ^ v.Y.GetHashCode() ^ v.Z.GetHashCode();
+            }
+
+            public int GetHashCode(ImportEdge obj)
+            {
+                return GetHashCode(obj.VertexOrdered.Item1) * GetHashCode(obj.VertexOrdered.Item2);
+            }
+        }
+
+        public bool ImportMesh3(string filePath, FrostyTaskWindow task)
+        {
             List<ImportEdge> importEdges = new List<ImportEdge>();
             List<ImportFace> importFaces = new List<ImportFace>();
 
+            // Create a new Stopwatch instance
+            Stopwatch stopwatch = new Stopwatch();
+
+            // Start the stopwatch
+            stopwatch.Start();
 
             List<string> importLog = new List<string>();
             importLog.Add($"Imported {Path.GetFileNameWithoutExtension(filePath)}");
@@ -663,7 +878,13 @@ namespace PathfindingPluginNamespace.NavMeshFormat
                     lineCount++;
             }
 
-            task.Update("Importing Object");
+            task.Update("Importing Object (Verts)");
+
+
+
+            HashSet<Vector3> importVertexsHashset = new HashSet<Vector3>(new Vector3Comparer()) { };
+            List<Vector3> importVertexsList = new List<Vector3>();
+            HashSet<ImportEdge> importEdgeHashset = new HashSet<ImportEdge>(new Edge3Comparer());
 
             using (StreamReader reader = new StreamReader(filePath))
             {
@@ -671,8 +892,7 @@ namespace PathfindingPluginNamespace.NavMeshFormat
                 int idx = 0;
                 while ((line = reader.ReadLine()) != null)
                 {
-                    idx++;
-                    task.Update(progress: ((double)idx / (double)lineCount * (double)100));
+                    task.Update(progress: ((double)idx++ / (double)lineCount * (double)100));
                     if (line.StartsWith("v "))
                     {
                         if (vertexStartIndex == 0)
@@ -681,63 +901,74 @@ namespace PathfindingPluginNamespace.NavMeshFormat
                         float x = float.Parse(parts[1]);
                         float y = float.Parse(parts[2]);
                         float z = float.Parse(parts[3]);
-                        ImportVertex newVertex = new ImportVertex(new Vector3(x, y, z));
-                        if (importVertexs.Contains(newVertex))
-                        {
-                            duplicateVertexCount++;
-                            newVertex = importVertexs[importVertexs.IndexOf(newVertex)];
-                        }
-                        importVertexs.Add(newVertex);
+
+                        Vector3 vec = new Vector3(x, y, z);
+
+                        //if (importVertexsHashset.Contains(vec))
+                        //{
+                        //    vec = importVertexsList[importVertexsList.IndexOf(vec)];
+                        //}
+                        //else
+                        //    importVertexsHashset.Add(vec);
+                        importVertexsList.Add(vec);
+
                     }
                     else if (line.StartsWith("f "))
                     {
                         if (faceStartIndex == 0)
+                        {
+                            task.Update("Importing Object (Faces)");
                             faceStartIndex = idx;
+                        }
                         string[] parts = line.Split(' ');
-                        List<ImportVertex> vertexSubList = new List<ImportVertex>();
+
+                        List<Vector3> vertexSubList = new List<Vector3>();
                         for (int i = 1; i < parts.Length; i++)
                         {
                             string[] vertexIndices = parts[i].Split('/');
                             int vertexIndex = int.Parse(vertexIndices[0]) - 1; // OBJ indices are 1-based
-                            ImportVertex vertexToImport = importVertexs[vertexIndex];
-                            if (!vertexSubList.Contains(vertexToImport))
-                                vertexSubList.Add(vertexToImport);
+
+                            Vector3 vec = importVertexsList[vertexIndex];
+                            if (!vertexSubList.Contains(vec))
+                                vertexSubList.Add(vec);
                         }
+
                         ImportFace newFace = new ImportFace(vertexSubList);
-                        if (importFaces.Contains(newFace))
-                        {
-                            duplicateFaceCount++;
-                            continue;
-                        }
                         importFaces.Add(newFace);
 
                         for (int i = 0; i < vertexSubList.Count(); i++)
                         {
                             ImportEdge newEdge = new ImportEdge(vertexSubList[i], vertexSubList[(i + 1) % vertexSubList.Count()], newFace);
                             newEdge.PairedImportIndexs.Add(idx);
-                            if (importEdges.Contains(newEdge))
+                            if (importEdgeHashset.Contains(newEdge))
                             {
-                                newEdge = importEdges[importEdges.IndexOf(newEdge)];
-                                newEdge.PairedImportFaces.Add(newFace);
-                                newEdge.PairedImportIndexs.Add(idx);
-                                if (newEdge.PairedImportFaces.Count == 3)
-                                    illegalEdges.Add(newEdge);
+                                if (importEdgeHashset.TryGetValue(newEdge, out newEdge))
+                                {
+                                    newEdge.PairedImportFaces.Add(newFace);
+                                    newEdge.PairedImportIndexs.Add(idx);
+                                    if (newEdge.PairedImportFaces.Count == 3)
+                                        illegalEdges.Add(newEdge);
+                                }
+                                else
+                                    throw new Exception();
                             }
                             else
-                                importEdges.Add(newEdge);
+                                importEdgeHashset.Add(newEdge);
                         }
                     }
                 }
             }
-            importLog.Add($"Imported {importVertexs.Count()} vertices");
-            importLog.Add($"Imported {importEdges.Count()} edges ({importEdges.Where(edge => edge.PairedImportFaces.Count() > 1).Count()} adjecent)");
+
+
+            importLog.Add($"Imported {importVertexsList.Count()} vertices");
+            importLog.Add($"Imported {importEdgeHashset.Count()} edges ({importEdgeHashset.Where(edge => edge.PairedImportFaces.Count() > 1).Count()} adjecent)");
             importLog.Add($"Imported {importFaces.Count()} faces");
 
             task.Update("Compiling Navmesh");
 
 
 
-
+            bool imported = false;
             if (duplicateVertexCount != 0)
                 importLog.Add($"Warning: {duplicateVertexCount} duplicate vertexs detected. Please merge your mesh vertices by distance");
             if (duplicateFaceCount != 0)
@@ -746,19 +977,19 @@ namespace PathfindingPluginNamespace.NavMeshFormat
             {
                 importLog.Add($"ERROR: {illegalEdges.Count()} illegal adjacent edges detected. Please make sure your mesh edges are not shared between three or more faces. Import cancelled");
                 foreach (ImportEdge edgeImport in illegalEdges)
-                    importLog.Add($"ILLEGAL EDGE: {edgeImport.Vertex1.Location} - {edgeImport.Vertex2.Location} ({vertexStartIndex + importVertexs.IndexOf(edgeImport.Vertex1)} - {vertexStartIndex + importVertexs.IndexOf(edgeImport.Vertex2)}). Shared between {edgeImport.PairedImportFaces.Count()} faces in .obj lines:\t{string.Join("\t", edgeImport.PairedImportIndexs)}");
+                    importLog.Add($"ILLEGAL EDGE: {edgeImport.Vertex1} - {edgeImport.Vertex2} ({vertexStartIndex + importVertexsList.IndexOf(edgeImport.Vertex1)} - {vertexStartIndex + importVertexsList.IndexOf(edgeImport.Vertex2)}). Shared between {edgeImport.PairedImportFaces.Count()} faces in .obj lines:\t{string.Join("\t", edgeImport.PairedImportIndexs)}");
             }
             else
             {
                 NavGraph graph = NavSet.NavGraphs[0];
 
                 List<Area> newAreaList = new List<Area>();
-                importEdges = importEdges.Where(edge => edge.PairedImportFaces.Count() > 1).ToList();
+                importEdges = importEdgeHashset.Where(edge => edge.PairedImportFaces.Count() > 1).ToList();
 
                 foreach (ImportFace faceImport in importFaces)
                 {
                     Area newArea = new Area();
-                    List<Edge> newEdges = faceImport.Vertices.Select(vertex => new Edge(vertex.Location)).ToList();
+                    List<Edge> newEdges = faceImport.Vertices.Select(vertex => new Edge(vertex)).ToList();
 
                     newArea.m_edges = newEdges;
                     newArea.IslandNum = 262143;
@@ -772,34 +1003,36 @@ namespace PathfindingPluginNamespace.NavMeshFormat
 
                     for (int i = 0; i < newEdges.Count; i++)
                     {
-                        ImportVertex startVertex = faceImport.Vertices[i];
-                        ImportVertex endVertex = faceImport.Vertices[(i + 1) % newEdges.Count];
-                        ImportEdge edgeImport = new ImportEdge(startVertex, endVertex, null);
-                        if (importEdges.Contains(edgeImport))
+                        ImportEdge edgeImport = new ImportEdge(faceImport.Vertices[i], faceImport.Vertices[(i + 1) % newEdges.Count], null);
+                        if (importEdgeHashset.Contains(edgeImport))
                         {
-                            edgeImport = importEdges[importEdges.IndexOf(edgeImport)];
-                            switch(edgeImport.PairedRealAreas.Count())
+                            if (importEdgeHashset.TryGetValue(edgeImport, out edgeImport))
                             {
-                                case 0:
-                                    edgeImport.PairedRealAreas.Add(newArea);
-                                    edgeImport.PairedRealEdges.Add(newEdges[i]);
-                                    break;
-                                case 1:
-                                    Area alternateArea = edgeImport.PairedRealAreas[0];
-                                    Edge alternateEdge = edgeImport.PairedRealEdges[0];
-                                    edgeImport.PairedRealAreas.Add(newArea);
-                                    edgeImport.PairedRealEdges.Add(newEdges[i]);
+                                switch (edgeImport.PairedRealAreas.Count())
+                                {
+                                    case 0:
+                                        edgeImport.PairedRealAreas.Add(newArea);
+                                        edgeImport.PairedRealEdges.Add(newEdges[i]);
+                                        break;
+                                    case 1:
+                                        Area alternateArea = edgeImport.PairedRealAreas[0];
+                                        Edge alternateEdge = edgeImport.PairedRealEdges[0];
+                                        edgeImport.PairedRealAreas.Add(newArea);
+                                        edgeImport.PairedRealEdges.Add(newEdges[i]);
 
-                                    uint flags2Distance = (uint)(Vector3.Distance(alternateArea.m_pos, newArea.m_pos) * Math.Floor(1000.0f / graph.m_buildScale) + 1);
-                                    alternateEdge.m_flags2 = flags2Distance;
-                                    newEdges[i].m_flags2 = flags2Distance;
+                                        uint flags2Distance = (uint)(Vector3.Distance(alternateArea.m_pos, newArea.m_pos) * Math.Floor(1000.0f / graph.m_buildScale) + 1);
+                                        alternateEdge.m_flags2 = flags2Distance;
+                                        newEdges[i].m_flags2 = flags2Distance;
 
-                                    alternateEdge.adjArea = newArea;
-                                    newEdges[i].adjArea = alternateArea;
-                                    break;
-                                default:
-                                    throw new Exception("MAJOR ERROR");
+                                        alternateEdge.adjArea = newArea;
+                                        newEdges[i].adjArea = alternateArea;
+                                        break;
+                                    default:
+                                        throw new Exception("MAJOR ERROR");
+                                }
                             }
+                            else
+                                throw new Exception();
                         }
                     }
                     newAreaList.Add(newArea);
@@ -807,13 +1040,16 @@ namespace PathfindingPluginNamespace.NavMeshFormat
 
                 graph.m_areas = newAreaList;
                 graph.RebuildKDTrees();
+                imported = true;
             }
 
 
+            stopwatch.Stop();
+            importLog.Add($"Time taken: {stopwatch.Elapsed.TotalSeconds} seconds");
 
             App.Logger.Log(string.Join("\r\n", importLog));
 
-            return true;
+            return imported;
         }
     }
 

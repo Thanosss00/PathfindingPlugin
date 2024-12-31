@@ -416,7 +416,7 @@ namespace PathfindingPluginNamespace.NavMeshFormat
                     Stream stream = App.AssetManager.GetChunk(App.AssetManager.GetChunkEntry(new Guid("ceacc043-a7a9-12c9-a6c3-a29b9bb1c4e1")));
                     using (NativeReader reader = new NativeReader(stream))
                         navMesh.Read(reader);
-                    bool importWorked = navMesh.ImportMesh2(path, task);
+                    bool importWorked = navMesh.ImportMesh3(path, task);
                     if (importWorked)
                     {
 

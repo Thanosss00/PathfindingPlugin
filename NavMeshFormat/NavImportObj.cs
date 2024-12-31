@@ -16,6 +16,8 @@ using System.Security.Cryptography;
 using System.Runtime;
 using System.Collections;
 using Frosty.Core.Windows;
+using System.Numerics;
+using Vector3 = SharpDX.Vector3;
 
 namespace PathfindingPluginNamespace.NavMeshFormat
 {
@@ -30,23 +32,25 @@ namespace PathfindingPluginNamespace.NavMeshFormat
 
         private const float epsilon = 0.0000000000001f; // Adjust this tolerance as needed
 
-        public bool ApproximatelyEqual(ImportVertex altVertex)
-        {
-            return Math.Abs(Location.X - altVertex.Location.X) < epsilon &&
-                   Math.Abs(Location.Y - altVertex.Location.Y) < epsilon &&
-                   Math.Abs(Location.Z - altVertex.Location.Z) < epsilon;
-        }
+        //public bool ApproximatelyEqual(ImportVertex altVertex)
+        //{
+        //    return Vector3.Distance(Location, altVertex.Location) <= epsilon; 
+        //}
 
-        public override bool Equals(object obj)
-        {
-            return ApproximatelyEqual((ImportVertex)obj);
-        }
+        //public override bool Equals(object obj)
+        //{
+        //    return ApproximatelyEqual((ImportVertex)obj);
+        //}
     }
 
     public class ImportEdge
     {
-        public ImportVertex Vertex1;
-        public ImportVertex Vertex2;
+        public Vector3 Vertex1;
+        public Vector3 Vertex2;
+
+        public (Vector3, Vector3) VertexOrdered;
+
+
         public List<ImportFace> PairedImportFaces = new List<ImportFace>();
         public List<int> PairedImportIndexs = new List<int>();
 
@@ -57,19 +61,24 @@ namespace PathfindingPluginNamespace.NavMeshFormat
         public override bool Equals(object obj)
         {
             ImportEdge altEdge = (ImportEdge)obj;
-            return (Vertex1 == altEdge.Vertex1 && Vertex2 == altEdge.Vertex2) || (Vertex2 == altEdge.Vertex1 && Vertex1 == altEdge.Vertex2);
+            return altEdge.VertexOrdered.Item1 == VertexOrdered.Item1 && VertexOrdered.Item2 == altEdge.VertexOrdered.Item2;
         }
-        public ImportEdge(ImportVertex vertex1, ImportVertex vertex2, ImportFace srcFace)
+        public ImportEdge(Vector3 vertex1, Vector3 vertex2, ImportFace srcFace)
         {
             Vertex1 = vertex1;
             Vertex2 = vertex2;
+            
+            List<Vector3> vertexs = new List<Vector3>() { vertex1, vertex2};
+            vertexs = vertexs.OrderBy(v => v.X).OrderBy(v => v.Y).OrderBy(v => v.Z).ToList();
+            VertexOrdered = (vertexs[0], vertexs[1]);
+
             PairedImportFaces = new List<ImportFace>() { srcFace };
         }
     }
 
     public class ImportFace
     {
-        public List<ImportVertex> Vertices = new List<ImportVertex>();
+        public List<Vector3> Vertices = new List<Vector3>();
 
         public override bool Equals(object obj)
         {
@@ -78,14 +87,14 @@ namespace PathfindingPluginNamespace.NavMeshFormat
                 return false;
 
 
-            foreach (ImportVertex vertex in Vertices)
+            foreach (Vector3 vertex in Vertices)
             {
                 if (!altFace.Vertices.Contains(vertex))
                     return false;
             }
             return true;
         }
-        public ImportFace(List<ImportVertex> vertices)
+        public ImportFace(List<Vector3> vertices)
         {
             Vertices = vertices;
         }
