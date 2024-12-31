@@ -6,14 +6,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using SharpDX;
-using System.IO;
-using PathfindingPluginNamespace.Hkx;
-using Frosty.Core;
+using PathfindingPluginNamespace.NavMeshFormat.Hkx;
 
-namespace PathfindingPluginNamespace
+namespace PathfindingPluginNamespace.NavMeshFormat
 {
     public struct Vec3
     {

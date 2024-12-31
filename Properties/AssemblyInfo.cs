@@ -3,10 +3,8 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows;
-using PathfindingPluginNamespace;
-using static UE4LevelPluginNamespace.MenuExtensions;
-using NavMeshPlugin;
-using UE4LevelPluginNamespace;
+using PathfindingPluginNamespace.MenuExtensions;
+using PathfindingPluginNamespace.NavMeshFormat;
 
 // Setting ComVisible to false makes the types in this assembly not visible
 // to COM components.  If you need to access a type in this assembly from
@@ -31,4 +29,4 @@ using UE4LevelPluginNamespace;
 #if SWBF2017
 [assembly: RegisterAssetDefinition("PathfindingBlobAsset", typeof(NavMeshAssetDefinition))]
 #endif
-[assembly: RegisterMenuExtension(typeof(ExportAllPathfindingMenuExtension))]
+[assembly: RegisterMenuExtension(typeof(MenuExtensions.ExportAllPathfindingMenuExtension))]

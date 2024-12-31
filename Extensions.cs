@@ -1,5 +1,4 @@
 ﻿using FrostySdk.Ebx;
-using NavMeshPlugin.Resources;
 using SharpDX;
 using PathfindingPluginNamespace.ArrayExtensions;
 using System;
@@ -8,11 +7,57 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using FrostySdk.IO;
+using PathfindingPluginNamespace.NavMeshFormat;
 
 namespace PathfindingPluginNamespace
 {
-    public static class ObjectExtensions
+    public static class Extensions
     {
+        public static Vector3 ReadVec3(this NativeReader reader, Endian inEndian = Endian.Little)
+        {
+            return new Vector3(reader.ReadFloat(inEndian), reader.ReadFloat(inEndian), reader.ReadFloat(inEndian));
+        }
+        public static BoundingBox ReadBBox(this NativeReader reader, Endian inEndian = Endian.Little)
+        {
+            BoundingBox bbox = new BoundingBox(reader.ReadVec3(inEndian), reader.ReadVec3(inEndian));
+            return bbox;
+        }
+
+        public static void Write(this NativeWriter writer, float value, Endian inEndian = Endian.Little)
+        {
+            if (inEndian == Endian.Big)
+            {
+                byte[] buffer = BitConverter.GetBytes(value);
+                uint temp = (uint)((buffer[3] << 0) | (buffer[2] << 8) | (buffer[1] << 16) | (buffer[0] << 24));
+                writer.Write(temp);
+            }
+            else
+            {
+                writer.Write(value);
+            }
+        }
+        public static void Write(this NativeWriter writer, Vector3 value, Endian inEndian = Endian.Little)
+        {
+            writer.Write(value.X, inEndian);
+            writer.Write(value.Y, inEndian);
+            writer.Write(value.Z, inEndian);
+        }
+        public static void Write(this NativeWriter writer, BoundingBox value, Endian inEndian = Endian.Little)
+        {
+            writer.Write(value.Minimum, inEndian);
+            writer.Write(value.Maximum, inEndian);
+        }
+        public static Vector3 PerpendicularPointTo(this Vector3 vec3, Vector3 lineStart, Vector3 lineEnd)
+        {
+            Vector3 lineDirection = (lineEnd - lineStart);
+            lineDirection.Normalize();
+            Vector3 pointToLineStart = (vec3 - lineStart);
+            float distanceFromStartToPerpendicularPoint = Vector3.Dot(pointToLineStart, lineDirection);
+            Vector3 perpendicularPoint = lineStart + (lineDirection * distanceFromStartToPerpendicularPoint);
+
+            return perpendicularPoint;
+        }
         private static readonly MethodInfo CloneMethod = typeof(Object).GetMethod("MemberwiseClone", BindingFlags.NonPublic | BindingFlags.Instance);
 
         public static bool IsPrimitive(this Type type)

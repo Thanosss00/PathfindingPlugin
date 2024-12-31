@@ -7,13 +7,12 @@ using System;
 using Frosty.Core.Windows;
 using FrostySdk.Ebx;
 using System.IO;
-using NavMeshPlugin;
-using NavMeshPlugin.Resources;
 using Path = System.IO.Path;
 using System.Linq;
 using XmlSerializer = System.Xml.Serialization.XmlSerializer;
+using PathfindingPluginNamespace.NavMeshFormat;
 
-namespace UE4LevelPluginNamespace
+namespace PathfindingPluginNamespace.MenuExtensions
 {
     public class MenuExtensions
     {

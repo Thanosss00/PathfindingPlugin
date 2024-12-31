@@ -2,7 +2,6 @@
 using FrostySdk;
 using FrostySdk.IO;
 using FrostySdk.Managers;
-using NavMeshPlugin.Resources;
 using SharpDX;
 using System;
 using System.Collections.Generic;
@@ -19,7 +18,7 @@ using PathfindingPluginNamespace;
 using System.Collections;
 using Frosty.Core.Windows;
 
-namespace NavMeshPlugin
+namespace PathfindingPluginNamespace.NavMeshFormat
 {
     public class NavMeshAssetDefinition : AssetDefinition
     {
