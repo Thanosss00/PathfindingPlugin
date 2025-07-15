@@ -28,6 +28,7 @@ using PathfindingPluginNamespace.NavMeshFormat;
 [assembly: PluginVersion("1.0.0.0")]
 #if SWBF2017
 [assembly: RegisterAssetDefinition("PathfindingBlobAsset", typeof(NavMeshAssetDefinition))]
+[assembly: RegisterAssetDefinition("PathfindingRuntimeResourceAsset", typeof(NavMeshAssetDefinition))]
 #endif
 
 #if SWBF2TEST

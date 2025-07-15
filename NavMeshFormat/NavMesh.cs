@@ -121,9 +121,11 @@ namespace PathfindingPluginNamespace.NavMeshFormat
                 m_areas.Add(new Area(reader, endian, ptrSize, (uint)startPos));
             }
 
+#if SWBF2TEST
             //Match pAdjacentAreas to the Areas now that we have them all in memory
             Dictionary<uint, Area> pAdjAreaPositions = m_areas.ToDictionary(area => area.m_areaOffset, area => area);
             m_areas.ForEach(area => area.Edges.Where(edge => edge.pAdjArea != 0).ToList().ForEach(edge => edge.adjArea = pAdjAreaPositions[(uint)edge.pAdjArea]));
+#endif
 
             Debug.Assert(reader.Position == end);
 
@@ -1053,7 +1055,7 @@ namespace PathfindingPluginNamespace.NavMeshFormat
         }
     }
 
-    #endregion
+#endregion
 
     #region Importing
 

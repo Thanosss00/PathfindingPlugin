@@ -17,6 +17,10 @@ using System.Diagnostics;
 using PathfindingPluginNamespace;
 using System.Collections;
 using Frosty.Core.Windows;
+using Frosty.Controls;
+using static FrostySdk.GeometryDeclarationDesc;
+using System.Windows.Shapes;
+using Stream = System.IO.Stream;
 
 namespace PathfindingPluginNamespace.NavMeshFormat
 {
@@ -59,7 +63,7 @@ namespace PathfindingPluginNamespace.NavMeshFormat
 
     public static class NavMeshExporter
     {
-        public static bool Export(EbxAssetEntry entry, string path)
+        public static bool Export(EbxAssetEntry entry, string path, bool showTaskWindow = true)
         {
             if (entry.Type == "PathfindingBlobAsset")
             {
@@ -72,32 +76,137 @@ namespace PathfindingPluginNamespace.NavMeshFormat
                     NavMesh navMesh = new NavMesh();
                     ChunkAssetEntry blob = App.AssetManager.GetChunkEntry(root.Blob.BlobId);
                     Stream stream = App.AssetManager.GetChunk(blob);
+
+                    if (showTaskWindow)
+                    {
+                        FrostyTaskWindow.Show("Exporting NavMesh", "", (task) =>
+                        {
+                            ExportSwbf2PathfindingMesh(stream, path, navMesh);
+                        });
+                    }
+                    else
+                        ExportSwbf2PathfindingMesh(stream, path, navMesh);
+                }
+                else //SWBF2015
+                {
+                    for (int i = 0; i < root.Blobs.Count; i++)
+                    {
+                        ChunkAssetEntry blob = App.AssetManager.GetChunkEntry(root.Blobs[i].BlobId);
+                        long start = 0;
+                        for (int i2 = 0; i2 < root.Blobs[i].ChunkSizes.Count; i2++)
+                        {
+                            NavMesh navMesh = new NavMesh();
+                            Stream stream = App.AssetManager.GetChunk(blob);
+                            using (NativeReader reader = new NativeReader(stream))
+                            {
+                                reader.BaseStream.Position = start;
+                                navMesh.Read(reader);
+                            }
+                            string tempPath = path.Replace(".obj", string.Format("_{0}_{1}.obj", (i + 1).ToString().PadLeft(2, '0'), (i2 + 1).ToString().PadLeft(2, '0')));
+
+                            using (NativeWriter writer = new NativeWriter(new FileStream(tempPath, FileMode.Create, FileAccess.Write)))
+                            {
+                                List<string> faces = new List<string>();
+                                int index = 1;
+                                foreach (Area area in navMesh.NavSet.NavGraphs[0].Areas)
+                                {
+                                    string l = "f";
+                                    foreach (Edge edge in area.Edges)
+                                    {
+                                        l += $" {index++}";
+                                        writer.WriteLine($"v {edge.Pos.X} {edge.Pos.Y} {edge.Pos.Z}");
+                                    }
+                                    faces.Add(l);
+                                }
+
+                                foreach (string face in faces)
+                                {
+                                    writer.WriteLine(face);
+                                }
+                            }
+
+                            start += root.Blobs[i].ChunkSizes[i2];
+                        }
+                    }
+                }
+                    
+            }
+            else if (entry.Type == "PathfindingRuntimeResourceAsset")
+            {
+                EbxAsset asset = App.AssetManager.GetEbx(entry);
+                dynamic root = asset.RootObject;
+
+                ResAssetEntry blob = App.AssetManager.GetResEntry(root.Resource);
+
+                long start = 0; 
+                for (int i = 0; i < root.ChunkSizes.Count; i++)
+                {
+                    Stream stream = App.AssetManager.GetRes(blob);
+                    NavMesh navMesh = new NavMesh();
                     using (NativeReader reader = new NativeReader(stream))
                     {
+                        reader.BaseStream.Position = start;
                         navMesh.Read(reader);
                     }
-
-                    using (NativeWriter writer = new NativeWriter(new FileStream(path.Replace("*", ""), FileMode.Create, FileAccess.Write)))
+                    string tempPath = path;
+                    if (i != 0)
+                        tempPath = tempPath.Replace(".obj", string.Format("_{0}.obj", (i + 1).ToString().PadLeft(2, '0')));
+                    if (navMesh.NavSet.NavGraphs.Count() > 0)
                     {
-                        List<string> faces = new List<string>();
-                        int index = 1;
-                        foreach (Area area in navMesh.NavSet.NavGraphs[0].Areas)
+                        using (NativeWriter writer = new NativeWriter(new FileStream(tempPath, FileMode.Create, FileAccess.Write)))
                         {
-                            string l = "f";
-                            foreach (Edge edge in area.Edges)
+                            List<string> faces = new List<string>();
+                            int index = 1;
+                            foreach (Area area in navMesh.NavSet.NavGraphs[0].Areas)
                             {
-                                l += $" {index++}";
-                                writer.WriteLine($"v {edge.Pos.X} {edge.Pos.Y} {edge.Pos.Z}");
+                                string l = "f";
+                                foreach (Edge edge in area.Edges)
+                                {
+                                    l += $" {index++}";
+                                    writer.WriteLine($"v {edge.Pos.X} {edge.Pos.Y} {edge.Pos.Z}");
+                                }
+                                faces.Add(l);
                             }
-                            faces.Add(l);
-                        }
 
-                        foreach (string face in faces)
-                        {
-                            writer.WriteLine(face);
+                            foreach (string face in faces)
+                            {
+                                writer.WriteLine(face);
+                            }
                         }
+                        start += root.ChunkSizes[i];
                     }
+                }
+            }
+            return false;
+        }
 
+        public static void ExportSwbf2PathfindingMesh(Stream stream, string path, NavMesh navMesh)
+        {
+            using (NativeReader reader = new NativeReader(stream))
+            {
+                navMesh.Read(reader);
+            }
+
+            using (NativeWriter writer = new NativeWriter(new FileStream(path.Replace("*", ""), FileMode.Create, FileAccess.Write)))
+            {
+                List<string> faces = new List<string>();
+                int index = 1;
+                foreach (Area area in navMesh.NavSet.NavGraphs[0].Areas)
+                {
+                    string l = "f";
+                    foreach (Edge edge in area.Edges)
+                    {
+                        l += $" {index++}";
+                        writer.WriteLine($"v {edge.Pos.X} {edge.Pos.Y} {edge.Pos.Z}");
+                    }
+                    faces.Add(l);
+                }
+
+                foreach (string face in faces)
+                {
+                    writer.WriteLine(face);
+                }
+            }
 #if SWBF2TEST
                     void WriteVector3(XmlWriter xmlWriter, Vector3 vec3, string name)
                     {
@@ -308,95 +417,6 @@ namespace PathfindingPluginNamespace.NavMeshFormat
                         xmlWriter.WriteEndDocument();
                     }
 #endif
-                }
-                else //SWBF2015
-                {
-                    for (int i = 0; i < root.Blobs.Count; i++)
-                    {
-                        ChunkAssetEntry blob = App.AssetManager.GetChunkEntry(root.Blobs[i].BlobId);
-                        long start = 0;
-                        for (int i2 = 0; i2 < root.Blobs[i].ChunkSizes.Count; i2++)
-                        {
-                            NavMesh navMesh = new NavMesh();
-                            Stream stream = App.AssetManager.GetChunk(blob);
-                            using (NativeReader reader = new NativeReader(stream))
-                            {
-                                reader.BaseStream.Position = start;
-                                navMesh.Read(reader);
-                            }
-                            string tempPath = path.Replace(".obj", string.Format("_{0}_{1}.obj", (i + 1).ToString().PadLeft(2, '0'), (i2 + 1).ToString().PadLeft(2, '0')));
-
-                            using (NativeWriter writer = new NativeWriter(new FileStream(tempPath, FileMode.Create, FileAccess.Write)))
-                            {
-                                List<string> faces = new List<string>();
-                                int index = 1;
-                                foreach (Area area in navMesh.NavSet.NavGraphs[0].Areas)
-                                {
-                                    string l = "f";
-                                    foreach (Edge edge in area.Edges)
-                                    {
-                                        l += $" {index++}";
-                                        writer.WriteLine($"v {edge.Pos.X} {edge.Pos.Y} {edge.Pos.Z}");
-                                    }
-                                    faces.Add(l);
-                                }
-
-                                foreach (string face in faces)
-                                {
-                                    writer.WriteLine(face);
-                                }
-                            }
-
-                            start += root.Blobs[i].ChunkSizes[i2];
-                        }
-                    }
-                }
-                    
-            }
-            else if (entry.Type == "PathfindingRuntimeResourceAsset")
-            {
-                EbxAsset asset = App.AssetManager.GetEbx(entry);
-                dynamic root = asset.RootObject;
-
-                ResAssetEntry blob = App.AssetManager.GetResEntry(root.Resource);
-
-                long start = 0; 
-                for (int i = 0; i < root.ChunkSizes.Count; i++)
-                {
-                    Stream stream = App.AssetManager.GetRes(blob);
-                    NavMesh navMesh = new NavMesh();
-                    using (NativeReader reader = new NativeReader(stream))
-                    {
-                        reader.BaseStream.Position = start;
-                        navMesh.Read(reader);
-                    }
-                    string tempPath = path;
-                    if (i != 0)
-                        tempPath = tempPath.Replace(".obj", string.Format("_{0}.obj", (i + 1).ToString().PadLeft(2, '0')));
-                    using (NativeWriter writer = new NativeWriter(new FileStream(tempPath, FileMode.Create, FileAccess.Write)))
-                    {
-                        List<string> faces = new List<string>();
-                        int index = 1;
-                        foreach (Area area in navMesh.NavSet.NavGraphs[0].Areas)
-                        {
-                            string l = "f";
-                            foreach (Edge edge in area.Edges)
-                            {
-                                l += $" {index++}";
-                                writer.WriteLine($"v {edge.Pos.X} {edge.Pos.Y} {edge.Pos.Z}");
-                            }
-                            faces.Add(l);
-                        }
-
-                        foreach (string face in faces)
-                        {
-                            writer.WriteLine(face);
-                        }
-                    }
-                    start += root.ChunkSizes[i];
-                }
-            }
-            return false;
         }
     }
 
@@ -425,9 +445,12 @@ namespace PathfindingPluginNamespace.NavMeshFormat
                         root.Blob.BlobSize = (uint)navMeshBytes.Length;
                         root.Blob.ChunkSizes = new List<uint>() { (uint)navMeshBytes.Length };
                         App.AssetManager.ModifyEbx(entry.Name, asset);
+                        entry.LinkAsset(App.AssetManager.GetChunkEntry(root.Blob.BlobId));
 
-                        App.AssetManager.ModifyChunk(blob.Id, navMesh.Write());
+                        //App.AssetManager.ModifyChunk(blob.Id, navMesh.Write());
                     }
+                    else
+                        FrostyMessageBox.Show("Obj had invalid faces. Please make sure no edge is shared between more than two faces.", "Import Failed" );
                 });
                 return true;
             }
