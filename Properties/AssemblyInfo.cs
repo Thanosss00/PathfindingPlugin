@@ -33,4 +33,10 @@ using PathfindingPluginNamespace.NavMeshFormat;
 
 #if SWBF2TEST
 [assembly: RegisterMenuExtension(typeof(MenuExtensions.ExportAllPathfindingMenuExtension))]
+[assembly: RegisterMenuExtension(typeof(MenuExtensions.ExportEveryPathfindingMenuExtension))]
+#endif
+
+#if SWBF2015
+[assembly: RegisterMenuExtension(typeof(MenuExtensions.ExportAllPathfindingMenuExtension))]
+[assembly: RegisterMenuExtension(typeof(MenuExtensions.ExportEveryPathfindingMenuExtension))]
 #endif
